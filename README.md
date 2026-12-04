@@ -10,45 +10,16 @@ Nur für die Familie, ohne App Store und ohne TestFlight.
 - **Dateien**: Privat/Gemeinsam durchsuchen, Vorschau (PDF, Office, Bilder, Videos …), hochladen, neuer Ordner, in den Papierkorb.
 - **Server**: Speicherplatz, Festplatten-Spiegel, Server-Backups (für Admins), Ablaufdatum der Installation.
 
-## Verteilen an die Familie (Ad Hoc + GitHub Pages)
+## Privat an die Familie verteilen (Ad Hoc)
 
-Kein App Store, kein TestFlight. Die App liegt auf einer Installationsseite (GitHub Pages),
-die Familie installiert per Link und bekommt Updates in der App angezeigt.
+Der Quellcode ist öffentlich. Signierte Familien-Builds bleiben privat: Eine Ad-Hoc-IPA kann die Geräte-IDs registrierter iPhones enthalten. IPA und Signaturprofil nicht in Git, GitHub Pages oder öffentliche Releases hochladen.
 
-### Einmalig einrichten
+1. In Xcode den Apple-Developer-Account hinzufügen und im Target HomeVault unter **Signing & Capabilities** das bestehende Team wählen.
+2. Das Familien-iPhone im Apple Developer-Account registrieren. Die bestehende Bundle-ID für Updates beibehalten.
+3. `scripts/release.sh` ausführen. Die IPA landet lokal unter `build/release/`. Das Skript veröffentlicht nichts.
+4. Das registrierte iPhone am Mac anschließen und die IPA mit Xcode oder Apple Configurator installieren. Ein bestehendes HomeVault für den Update-Test nicht vorher löschen.
 
-1. **Account in Xcode**: Xcode → Einstellungen → Accounts → „+“ → Apple-ID (bezahlter Developer-Account).
-2. **Team setzen**: `HomeVault.xcodeproj` → Target „HomeVault“ → *Signing & Capabilities* → *Team*.
-   Ist die Bundle-ID schon vergeben, `de.justinrossack.homevault` ändern
-   (dann auch die Kennungen in `Config/Info.plist` und `Backup/BackgroundBackup.swift`).
-3. **GitHub-Repo** anlegen und als `origin` verbinden. Nach dem ersten Release:
-   GitHub → *Settings → Pages* → Branch `gh-pages` auswählen.
-
-### Neues Familien-iPhone freischalten
-
-1. Die Person öffnet die Installationsseite und folgt „App kann nicht installiert werden?“:
-   UDID anzeigen lassen (z. B. über median.co/udid) und dir schicken.
-2. Du trägst die UDID ein: [developer.apple.com → Devices → „+“](https://developer.apple.com/account/resources/devices/list).
-3. `scripts/release.sh` ausführen, danach kann die Person installieren.
-
-Kein Kabel nötig. Bis zu 100 iPhones pro Jahr.
-
-### Update veröffentlichen
-
-```bash
-scripts/release.sh "Was ist neu"
-```
-
-Das Skript baut, signiert (inkl. aller registrierten iPhones), erstellt Installationsseite,
-`manifest.plist` und `version.json` und lädt alles auf den Branch `gh-pages`.
-Die App prüft beim Öffnen `version.json` und zeigt „Update verfügbar → Installieren“.
-Fotos, Anmeldung und Einstellungen bleiben erhalten.
-
-**Einmal im Jahr** läuft die Signatur ab. Einfach vorher ein Release machen; das Skript warnt,
-wenn das Zertifikat in weniger als 30 Tagen abläuft. In der App steht das Datum unter *Server → App*.
-
-> Die `.ipa` liegt öffentlich auf GitHub Pages, läuft aber nur auf den registrierten iPhones.
-> Server-Adresse und Zugangsdaten stehen nicht in der App, sondern gibt jeder selbst ein.
+Der frühere öffentliche Installationslink und automatische Updates darüber sind außer Betrieb. Bereits installierte Versionen werden durch die Entfernung nicht deinstalliert. Rechtzeitig vor Ablauf des aktuellen Signaturprofils lokal neu installieren bzw. aktualisieren.
 
 ## Hinweise zum Backup
 
@@ -66,3 +37,4 @@ xcodebuild -project HomeVault.xcodeproj -scheme HomeVault -destination 'platform
 
 Debug-Builds im Simulator können die Login-Felder per Umgebungsvariable vorbelegen:
 `SIMCTL_CHILD_HV_SERVER=localhost:8080 SIMCTL_CHILD_HV_USER=… SIMCTL_CHILD_HV_PASSWORD=… xcrun simctl launch booted de.justinrossack.homevault`
+

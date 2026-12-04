@@ -2,8 +2,8 @@ import Foundation
 import Observation
 import UIKit
 
-/// Prüft auf der Installationsseite (GitHub Pages), ob eine neuere Version
-/// veröffentlicht ist. Die Adresse setzt scripts/release.sh beim Bauen.
+/// Prüft nur bei einer ausdrücklich konfigurierten Update-URL.
+/// Lokale Familien-Builds setzen bewusst keine Update-URL.
 @MainActor
 @Observable
 final class UpdateChecker {
@@ -66,3 +66,4 @@ final class UpdateChecker {
         if let url = comps.url { UIApplication.shared.open(url) }
     }
 }
+
